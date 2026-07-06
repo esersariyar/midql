@@ -1,0 +1,74 @@
+{
+  "name": "midql",
+  "version": "0.1.0",
+  "description": "Fast, safety-first PostgreSQL/MySQL CLI for developers — schema-aware autocomplete, natural-language shortcuts, destructive-op previews",
+  "type": "module",
+  "bin": {
+    "midql": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "biome check src test",
+    "lint:fix": "biome check --write src test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:int": "cross-env MIDQL_INT=1 vitest run test/integration",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
+  "keywords": [
+    "sql",
+    "postgres",
+    "postgresql",
+    "mysql",
+    "cli",
+    "repl",
+    "database",
+    "natural-language",
+    "autocomplete",
+    "developer-tools"
+  ],
+  "author": "Eser Sariyar (https://github.com/esersariyar)",
+  "repository": "github:esersariyar/midql",
+  "bugs": "https://github.com/esersariyar/midql/issues",
+  "homepage": "https://github.com/esersariyar/midql#readme",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "ink": "^5.0.1",
+    "mysql2": "^3.11.0",
+    "pg": "^8.13.0",
+    "picocolors": "^1.1.0",
+    "pluralize": "^8.0.0",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^20.16.0",
+    "@types/pg": "^8.11.10",
+    "@types/pluralize": "^0.0.33",
+    "@types/react": "^18.3.11",
+    "cross-env": "^7.0.3",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.3"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "tables": [
+    {
+      "name": "authors",
+      "primaryKey": ["id"],
+      "approxRowCount": 40,
+      "foreignKeys": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "name",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "email",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "posts",
+      "primaryKey": ["id"],
+      "approxRowCount": 800,
+      "foreignKeys": [
+        { "columns": ["author_id"], "referencedTable": "authors", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "author_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "title",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "body",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "published_at",
+          "dataType": "timestamptz",
+          "kind": "date",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "primaryKey": ["id"],
+      "approxRowCount": 4200,
+      "foreignKeys": [
+        { "columns": ["post_id"], "referencedTable": "posts", "referencedColumns": ["id"] },
+        { "columns": ["author_id"], "referencedTable": "authors", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "post_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "author_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "body",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "tags",
+      "primaryKey": ["id"],
+      "approxRowCount": 60,
+      "foreignKeys": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "label",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "post_tags",
+      "primaryKey": ["post_id", "tag_id"],
+      "approxRowCount": 1600,
+      "foreignKeys": [
+        { "columns": ["post_id"], "referencedTable": "posts", "referencedColumns": ["id"] },
+        { "columns": ["tag_id"], "referencedTable": "tags", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "post_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": false
+        },
+        {
+          "name": "tag_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": false
+        }
+      ]
+    }
+  ]
+}

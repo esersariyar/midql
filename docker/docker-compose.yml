@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: midql
+      POSTGRES_PASSWORD: midql
+      POSTGRES_DB: midql_test
+    ports:
+      - "54329:5432"
+    volumes:
+      - ./seed-postgres.sql:/docker-entrypoint-initdb.d/seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U midql -d midql_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: midql
+      MYSQL_DATABASE: midql_test
+      MYSQL_USER: midql
+      MYSQL_PASSWORD: midql
+    ports:
+      - "33069:3306"
+    volumes:
+      - ./seed-mysql.sql:/docker-entrypoint-initdb.d/seed.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmidql"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

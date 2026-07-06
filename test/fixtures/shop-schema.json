@@ -1,0 +1,227 @@
+{
+  "tables": [
+    {
+      "name": "users",
+      "primaryKey": ["id"],
+      "approxRowCount": 1200,
+      "foreignKeys": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "name",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "email",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "rank",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "active",
+          "dataType": "boolean",
+          "kind": "boolean",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": true
+        },
+        {
+          "name": "created_at",
+          "dataType": "timestamptz",
+          "kind": "date",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": true
+        }
+      ]
+    },
+    {
+      "name": "accounts",
+      "primaryKey": ["id"],
+      "approxRowCount": 1100,
+      "foreignKeys": [
+        { "columns": ["user_id"], "referencedTable": "users", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "user_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "money",
+          "dataType": "numeric",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": true
+        },
+        {
+          "name": "iban",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "primaryKey": ["id"],
+      "approxRowCount": 5400,
+      "foreignKeys": [
+        { "columns": ["user_id"], "referencedTable": "users", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "user_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "total",
+          "dataType": "numeric",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "status",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": true
+        },
+        {
+          "name": "created_at",
+          "dataType": "timestamptz",
+          "kind": "date",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": true
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "primaryKey": ["id"],
+      "approxRowCount": 15200,
+      "foreignKeys": [
+        { "columns": ["order_id"], "referencedTable": "orders", "referencedColumns": ["id"] },
+        { "columns": ["product_id"], "referencedTable": "products", "referencedColumns": ["id"] }
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "order_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "product_id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "quantity",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "primaryKey": ["id"],
+      "approxRowCount": 300,
+      "foreignKeys": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": true,
+          "hasDefault": true
+        },
+        {
+          "name": "name",
+          "dataType": "text",
+          "kind": "text",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        },
+        {
+          "name": "price",
+          "dataType": "numeric",
+          "kind": "number",
+          "nullable": false,
+          "isPrimaryKey": false,
+          "hasDefault": false
+        }
+      ]
+    }
+  ]
+}
