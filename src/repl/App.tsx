@@ -65,8 +65,9 @@ export function App({ controller, version, initialTarget }: AppProps) {
     async (value: string, echoPrefix: string) => {
       setBuffer("");
       setSearchMode(false);
-      if (value.trim().length > 0) {
-        append([{ id: 0, kind: "echo", text: `${echoPrefix}${value}` }]);
+      const masked = controller.pendingConfirmation()?.mask === true;
+      if (value.trim().length > 0 || masked) {
+        append([{ id: 0, kind: "echo", text: `${echoPrefix}${masked ? "••••••" : value}` }]);
       }
       setBusy(true);
       const result = await controller.handleInput(value);
@@ -81,17 +82,34 @@ export function App({ controller, version, initialTarget }: AppProps) {
   );
 
   useEffect(() => {
-    append([
+    const banner: LogItem[] = [
       {
         id: 0,
         kind: "plain",
         text: `midql v${version} — plain English or raw SQL · \\help for commands · \\q to quit`,
       },
-    ]);
+    ];
+    if (!initialTarget) {
+      const profiles = controller.config.profiles;
+      if (profiles.length > 0) {
+        banner.push({
+          id: 0,
+          kind: "info",
+          text: `Saved profiles: ${profiles.map((profile) => profile.name).join(", ")} — connect with \\c <name>`,
+        });
+      } else {
+        banner.push({
+          id: 0,
+          kind: "info",
+          text: "Get started:  \\profile add   (guided setup)   or   \\c postgres://user:pass@host:5432/db",
+        });
+      }
+    }
+    append(banner);
     if (initialTarget) {
       void runInput(`\\c ${initialTarget}`, "");
     }
-  }, [append, initialTarget, runInput, version]);
+  }, [append, controller, initialTarget, runInput, version]);
 
   const info = controller.promptInfo();
   const pending = controller.pendingConfirmation();
@@ -161,7 +179,7 @@ export function App({ controller, version, initialTarget }: AppProps) {
   let promptColor: string;
   if (pending) {
     promptText = `${pending.prompt}> `;
-    promptColor = "red";
+    promptColor = pending.prompt === "y/N" || pending.prompt.includes("confirm") ? "red" : "cyan";
   } else if (searchMode) {
     promptText = "(history search)> ";
     promptColor = "magenta";
@@ -199,6 +217,7 @@ export function App({ controller, version, initialTarget }: AppProps) {
           promptColor={promptColor}
           disabled={busy}
           history={controller.inputHistory}
+          mask={pending?.mask === true}
           onSubmit={(value) => void runInput(value, promptText)}
           onExitRequest={handleExitRequest}
           onChange={setBuffer}

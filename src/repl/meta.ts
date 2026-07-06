@@ -1,4 +1,4 @@
-import { type HandleResult, type ReplController, block } from "./controller.js";
+import { type HandleResult, type ReplController, block, confirmationPrompt } from "./controller.js";
 import { describeTable, formatTableList, plainTable } from "./format.js";
 import { loadHistory, searchHistory } from "./history.js";
 
@@ -208,6 +208,76 @@ const commands: Record<string, MetaCommand> = {
       };
     },
   },
+  profiles: {
+    usage: "\\profiles",
+    description: "List saved connection profiles",
+    async run() {
+      const { listProfiles } = await import("../connections/profiles.js");
+      const profiles = listProfiles();
+      if (profiles.length === 0) {
+        return {
+          blocks: [
+            block("info", "No saved profiles yet."),
+            block("plain", "Create one with \\profile add — it walks you through every field."),
+          ],
+        };
+      }
+      const rows = profiles.map((profile) => [
+        profile.name,
+        profile.dialect,
+        `${profile.user}@${profile.host}:${profile.port}/${profile.database}`,
+        profile.env,
+        profile.readonly ? "read-only" : "read-write",
+        profile.encryptedPassword
+          ? "stored"
+          : profile.passwordEnv
+            ? `env:${profile.passwordEnv}`
+            : "none",
+      ]);
+      return {
+        blocks: [
+          block(
+            "table",
+            plainTable(["name", "dialect", "target", "env", "mode", "password"], rows),
+          ),
+          block(
+            "plain",
+            "Connect: \\c <name> · Add: \\profile add · Remove: \\profile remove <name>",
+          ),
+        ],
+      };
+    },
+  },
+  profile: {
+    usage: "\\profile add [name] | remove <name>",
+    description: "Create a profile step by step, or delete one",
+    async run(controller, args) {
+      const action = args[0]?.toLowerCase();
+      if (action === "add" || action === "new" || action === "create") {
+        const { startProfileWizard } = await import("./profileWizard.js");
+        return startProfileWizard(controller, args[1]);
+      }
+      if (action === "remove" || action === "delete" || action === "rm") {
+        const name = args[1];
+        if (!name) {
+          return { blocks: [block("error", "Usage: \\profile remove <name>")] };
+        }
+        const { getProfile } = await import("../connections/profiles.js");
+        if (!getProfile(name)) {
+          return { blocks: [block("error", `Profile "${name}" not found. See \\profiles.`)] };
+        }
+        controller.setPending(
+          confirmationPrompt("y/N", null, async () => {
+            const { deleteProfile } = await import("../connections/profiles.js");
+            deleteProfile(name);
+            return [block("success", `Profile "${name}" removed.`)];
+          }),
+        );
+        return { blocks: [block("warn", `Remove profile "${name}"? [y/N]`)] };
+      }
+      return { blocks: [block("error", "Usage: \\profile add [name] | remove <name>")] };
+    },
+  },
   export: {
     usage: "\\export csv|json <file>",
     description: "Export the last result set to a file",
@@ -278,21 +348,23 @@ const commands: Record<string, MetaCommand> = {
         return { blocks: [block("error", "Usage: \\restore <file>")] };
       }
       const prodBanner = connection.env === "prod" ? " (PRODUCTION)" : "";
-      controller.setPending({
-        prompt: `type '${connection.database}' to confirm`,
-        expectedText: connection.database,
-        async execute() {
-          const { restoreDatabase } = await import("../backup/restore.js");
-          await restoreDatabase(
-            connection!.dialect,
-            connection!.options,
-            file!,
-            controller.config.tools,
-          );
-          await controller.manager.refreshSchema(connection!.alias).catch(() => connection);
-          return [block("success", `Restored ${connection!.database} from ${file}.`)];
-        },
-      });
+      controller.setPending(
+        confirmationPrompt(
+          `type '${connection.database}' to confirm`,
+          connection.database,
+          async () => {
+            const { restoreDatabase } = await import("../backup/restore.js");
+            await restoreDatabase(
+              connection!.dialect,
+              connection!.options,
+              file!,
+              controller.config.tools,
+            );
+            await controller.manager.refreshSchema(connection!.alias).catch(() => connection);
+            return [block("success", `Restored ${connection!.database} from ${file}.`)];
+          },
+        ),
+      );
       return {
         blocks: [
           block(

@@ -6,6 +6,7 @@ interface LineEditorProps {
   promptColor: string;
   disabled: boolean;
   history: string[];
+  mask?: boolean;
   onSubmit(value: string): void;
   onExitRequest(): void;
   onChange?(value: string): void;
@@ -19,6 +20,7 @@ export function LineEditor({
   promptColor,
   disabled,
   history,
+  mask,
   onSubmit,
   onExitRequest,
   onChange,
@@ -140,9 +142,10 @@ export function LineEditor({
     { isActive: !disabled },
   );
 
-  const before = buffer.slice(0, cursor);
-  const at = buffer[cursor] ?? " ";
-  const after = buffer.slice(cursor + 1);
+  const display = mask ? "•".repeat(buffer.length) : buffer;
+  const before = display.slice(0, cursor);
+  const at = display[cursor] ?? " ";
+  const after = display.slice(cursor + 1);
 
   return (
     <Text>

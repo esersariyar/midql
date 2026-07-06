@@ -5,7 +5,13 @@ import { astIsWrite, classifyAst } from "../safety/guard.js";
 import { countSelect, previewSelect } from "../safety/preview.js";
 import { buildQuery } from "../sql/builder.js";
 import { dialectFor } from "../sql/dialects.js";
-import { type HandleResult, type OutputBlock, type ReplController, block } from "./controller.js";
+import {
+  type HandleResult,
+  type OutputBlock,
+  type ReplController,
+  block,
+  confirmationPrompt,
+} from "./controller.js";
 import { describeTable, formatResultSet, formatTableList } from "./format.js";
 
 const ddlKinds = new Set(["createTable", "dropTable"]);
@@ -95,11 +101,11 @@ function confirmDropTable(
   const meta = connection.schema.tables.find((entry) => entry.name === table);
   const rowNote = meta ? ` (~${meta.approxRowCount} rows)` : "";
   const prodBanner = connection.env === "prod" ? " (PRODUCTION)" : "";
-  controller.setPending({
-    prompt: `type '${table}' to confirm`,
-    expectedText: table,
-    execute: () => runBuilt(controller, connection, input, built),
-  });
+  controller.setPending(
+    confirmationPrompt(`type '${table}' to confirm`, table, () =>
+      runBuilt(controller, connection, input, built),
+    ),
+  );
   return {
     blocks: [
       block("sql", `→ ${built.sql}`),
@@ -157,18 +163,16 @@ async function confirmDestructive(
 
   if (danger === "catastrophic") {
     blocks.push(block("warn", `Type '${ast.table}' to confirm:`));
-    controller.setPending({
-      prompt: `type '${ast.table}' to confirm`,
-      expectedText: ast.table,
-      execute: () => runBuilt(controller, connection, input, built),
-    });
+    controller.setPending(
+      confirmationPrompt(`type '${ast.table}' to confirm`, ast.table, () =>
+        runBuilt(controller, connection, input, built),
+      ),
+    );
   } else {
     blocks.push(block("warn", "Proceed? [y/N]"));
-    controller.setPending({
-      prompt: "y/N",
-      expectedText: null,
-      execute: () => runBuilt(controller, connection, input, built),
-    });
+    controller.setPending(
+      confirmationPrompt("y/N", null, () => runBuilt(controller, connection, input, built)),
+    );
   }
   return { blocks };
 }

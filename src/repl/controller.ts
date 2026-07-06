@@ -15,10 +15,28 @@ export interface OutputBlock {
   text: string;
 }
 
-export interface PendingConfirmation {
+export interface PendingPrompt {
   prompt: string;
-  expectedText: string | null;
-  execute(): Promise<OutputBlock[]>;
+  mask?: boolean;
+  handle(input: string): Promise<HandleResult>;
+}
+
+export function confirmationPrompt(
+  promptText: string,
+  expectedText: string | null,
+  execute: () => Promise<OutputBlock[]>,
+): PendingPrompt {
+  return {
+    prompt: promptText,
+    async handle(input: string): Promise<HandleResult> {
+      const normalized = input.trim();
+      const confirmed = expectedText ? normalized === expectedText : /^y(es)?$/i.test(normalized);
+      if (!confirmed) {
+        return { blocks: [block("info", "Cancelled.")] };
+      }
+      return { blocks: await execute() };
+    },
+  };
 }
 
 export interface HandleResult {
@@ -91,7 +109,7 @@ export class ReplController {
   lastParams: ScalarValue[] = [];
   readonly inputHistory: string[];
 
-  private pending: PendingConfirmation | null = null;
+  private pending: PendingPrompt | null = null;
 
   constructor() {
     this.config = loadConfig();
@@ -115,12 +133,12 @@ export class ReplController {
     };
   }
 
-  pendingConfirmation(): PendingConfirmation | null {
+  pendingConfirmation(): PendingPrompt | null {
     return this.pending;
   }
 
-  setPending(confirmation: PendingConfirmation | null): void {
-    this.pending = confirmation;
+  setPending(prompt: PendingPrompt | null): void {
+    this.pending = prompt;
   }
 
   async handleInput(rawInput: string): Promise<HandleResult> {
@@ -166,15 +184,8 @@ export class ReplController {
   private async respondToPending(input: string): Promise<HandleResult> {
     const pending = this.pending!;
     this.pending = null;
-    const normalized = input.trim();
-    const confirmed = pending.expectedText
-      ? normalized === pending.expectedText
-      : /^y(es)?$/i.test(normalized);
-    if (!confirmed) {
-      return { blocks: [block("info", "Cancelled.")] };
-    }
     try {
-      return { blocks: await pending.execute() };
+      return await pending.handle(input);
     } catch (error) {
       return { blocks: [this.errorBlock(error)] };
     }
@@ -256,19 +267,13 @@ export class ReplController {
         ),
       );
       blocks.push(block("warn", `Type '${expected}' to confirm:`));
-      this.pending = {
-        prompt: `confirm ${expected}`,
-        expectedText: expected,
-        execute: () => this.executeRaw(connection, sql),
-      };
+      this.pending = confirmationPrompt(`confirm ${expected}`, expected, () =>
+        this.executeRaw(connection, sql),
+      );
     } else {
       blocks.push(block("warn", `⚠${prodBanner} ${verb} will modify ${table ?? "data"}.`));
       blocks.push(block("warn", "Proceed? [y/N]"));
-      this.pending = {
-        prompt: "y/N",
-        expectedText: null,
-        execute: () => this.executeRaw(connection, sql),
-      };
+      this.pending = confirmationPrompt("y/N", null, () => this.executeRaw(connection, sql));
     }
     return { blocks };
   }

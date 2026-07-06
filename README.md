@@ -76,6 +76,7 @@ All values are sent as bound parameters — never interpolated into SQL — so i
 
 ## REPL reference
 
+- Results adapt to your terminal: columns shrink to fit the window, and when a row is too wide to fit at all, MidQL switches to a vertical record view (one `column  value` pair per line) automatically.
 - Input starting with a SQL keyword runs as raw SQL on a **pinned session connection**, so `BEGIN` / `COMMIT` / `ROLLBACK` work naturally; an open transaction shows a `[tx]` badge in the prompt.
 - **Tab** accepts the top completion (verbs → tables → columns → operators, context-aware in both NL and SQL modes). Columns reachable through a foreign key are annotated `(accounts, joined)`.
 - **↑/↓** history, **Ctrl+R** history search, **Ctrl+C** clear line (twice to exit), **Ctrl+A/E** home/end, **Esc** dismiss.
@@ -83,6 +84,9 @@ All values are sent as bound parameters — never interpolated into SQL — so i
 | Command | Description |
 |---|---|
 | `\c <profile\|url> [alias]` | connect (multiple connections at once) |
+| `\profiles` | list saved profiles |
+| `\profile add [name]` | create a profile with a guided step-by-step wizard (masked password input) |
+| `\profile remove <name>` | delete a saved profile |
 | `\use <alias>` | switch the active connection |
 | `\connections` | list open connections |
 | `\disconnect <alias>` | close a connection |

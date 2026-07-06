@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Responsive result tables: column widths adapt to the terminal, and rows too wide to fit switch to an automatic vertical record view instead of wrapping into a broken grid.
+- In-REPL profile management: `\profiles` lists saved profiles, `\profile add` walks through a guided setup with masked password input, `\profile remove <name>` deletes with confirmation.
+- Startup screen now shows saved profiles (or a guided-setup hint) when launched without a connection.
+
 ## 0.1.0
 
 Initial release.
