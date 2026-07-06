@@ -1,5 +1,5 @@
 {
-  "name": "midql",
+  "name": "midql-cli",
   "version": "0.1.0",
   "description": "Fast, safety-first PostgreSQL/MySQL CLI for developers — schema-aware autocomplete, natural-language shortcuts, destructive-op previews",
   "type": "module",

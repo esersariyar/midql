@@ -12,10 +12,10 @@ Everything runs offline: the natural-language engine is rule-based and schema-dr
 ## Install
 
 ```bash
-npm install -g midql
+npm install -g midql-cli
 ```
 
-Requires Node 18+.
+Requires Node 18+. The installed command is `midql`.
 
 ## Quickstart
 
