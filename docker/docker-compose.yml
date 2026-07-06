@@ -27,7 +27,8 @@ services:
     volumes:
       - ./seed-mysql.sql:/docker-entrypoint-initdb.d/seed.sql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pmidql"]
-      interval: 2s
-      timeout: 3s
-      retries: 20
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-pmidql"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 30s

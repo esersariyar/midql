@@ -16,10 +16,24 @@ const adapter = new MysqlAdapter({
 
 let schema: Schema;
 
+async function connectWithRetry(attempts: number): Promise<void> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await adapter.connect();
+      return;
+    } catch (error) {
+      if (attempt === attempts) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+}
+
 beforeAll(async () => {
-  await adapter.connect();
+  await connectWithRetry(10);
   schema = await adapter.introspect();
-});
+}, 30000);
 
 afterAll(async () => {
   await adapter.close();
